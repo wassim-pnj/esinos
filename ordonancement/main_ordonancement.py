@@ -45,25 +45,53 @@ def afficher(nom, arrivee, burst, fin):
     print("Attente moyenne :", total_attente / n)
 
 
+# Affiche le diagramme de Gantt
+# g_nom = qui a eu le CPU, g_debut = quand il a commencé, t_fin = quand tout est fini
+def gantt(g_nom, g_debut, t_fin):
+    ligne_nom = ""           # ligne du haut : les noms
+    ligne_temps = ""         # ligne du bas : les temps
+    for i in range(len(g_nom)):
+        # une case = "| " + le nom + " "
+        ligne_nom = ligne_nom + "| " + g_nom[i] + " "
+        # largeur de la case : 2 + taille du nom + 1
+        largeur = len(g_nom[i]) + 3
+        # on écrit le temps, puis des espaces pour rester sous le "|"
+        ligne_temps = ligne_temps + str(g_debut[i]) + " " * (largeur - len(str(g_debut[i])))
+    ligne_nom = ligne_nom + "|"              # on ferme la dernière case
+    ligne_temps = ligne_temps + str(t_fin)   # temps de fin sous le dernier "|"
+    print("Diagramme de Gantt :")
+    print(ligne_nom)
+    print(ligne_temps)
+
+
 
 # ---------- 1. FCFS : premier arrivé, premier servi ----------
 def fcfs(nom, arrivee, burst):
     n = len(nom)
     fin = [0] * n
+    g_nom = []               # pour le Gantt : qui a eu le CPU
+    g_debut = []             # pour le Gantt : à quel moment
     t = 0
     for i in range(n):
         # Si le CPU est libre avant son arrivée, il attend
         if t < arrivee[i]:
+            g_nom.append("--")           # "--" = CPU libre
+            g_debut.append(t)
             t = arrivee[i]
         # Il s'exécute jusqu'au bout
+        g_nom.append(nom[i])             # on note qui passe et quand
+        g_debut.append(t)
         t = t + burst[i]
         fin[i] = t
     afficher(nom, arrivee, burst, fin)
+    gantt(g_nom, g_debut, t)  # affiche le Gantt
 
 
 def sjf_sans(nom, arrivee, burst):
     n = len(nom)
     fin = [0] * n
+    g_nom = []               # pour le Gantt : qui a eu le CPU
+    g_debut = []             # pour le Gantt : à quel moment
     fait = [False] * n       # fait[i] = True si le processus i a terminé
     t = 0
     while False in fait:     # tant qu'il reste un processus pas fini
@@ -75,13 +103,18 @@ def sjf_sans(nom, arrivee, burst):
                     choisi = i
         # 2. Personne de prêt : le CPU attend
         if choisi == -1:
+            g_nom.append("--")           # "--" = CPU libre
+            g_debut.append(t)
             t = t + 1
             continue
         # 3. Le processus choisi s'exécute jusqu'au bout
+        g_nom.append(nom[choisi])        # on note qui passe et quand
+        g_debut.append(t)
         t = t + burst[choisi]
         fin[choisi] = t
         fait[choisi] = True
     afficher(nom, arrivee, burst, fin)
+    gantt(g_nom, g_debut, t)  # affiche le Gantt
 
 
 # On avance d'UNE unité à la fois et on choisit celui qui a le plus petit "restant"
@@ -89,6 +122,8 @@ def sjf_avec(nom, arrivee, burst):
     n = len(nom)
     restant = list(burst)    # copie : ce qu'il reste à exécuter
     fin = [0] * n
+    g_nom = []               # pour le Gantt : qui a eu le CPU
+    g_debut = []             # pour le Gantt : à quel moment
     t = 0
     termines = 0
     while termines < n:
@@ -100,9 +135,13 @@ def sjf_avec(nom, arrivee, burst):
                     choisi = i
         # 2. Personne de prêt : le CPU attend
         if choisi == -1:
+            g_nom.append("--")           # "--" = CPU libre
+            g_debut.append(t)
             t = t + 1
             continue
         # 3. Le processus choisi s'exécute UNE unité
+        g_nom.append(nom[choisi])        # on note qui passe et quand
+        g_debut.append(t)
         t = t + 1
         restant[choisi] = restant[choisi] - 1
         # 4. S'il a fini, on note sa fin
@@ -110,12 +149,15 @@ def sjf_avec(nom, arrivee, burst):
             fin[choisi] = t
             termines = termines + 1
     afficher(nom, arrivee, burst, fin)
+    gantt(g_nom, g_debut, t)  # affiche le Gantt
 
 
 # Plus le chiffre est petit, plus le processus est prioritaire
 def priority_sans(nom, arrivee, burst, priorite):
     n = len(nom)
     fin = [0] * n
+    g_nom = []               # pour le Gantt : qui a eu le CPU
+    g_debut = []             # pour le Gantt : à quel moment
     fait = [False] * n       # fait[i] = True si le processus i a terminé
     t = 0
     while False in fait:     # tant qu'il reste un processus pas fini
@@ -127,19 +169,26 @@ def priority_sans(nom, arrivee, burst, priorite):
                     choisi = i
         # 2. Personne de prêt : le CPU attend
         if choisi == -1:
+            g_nom.append("--")           # "--" = CPU libre
+            g_debut.append(t)
             t = t + 1
             continue
         # 3. Le processus choisi s'exécute jusqu'au bout (pas de coupure)
+        g_nom.append(nom[choisi])        # on note qui passe et quand
+        g_debut.append(t)
         t = t + burst[choisi]
         fin[choisi] = t
         fait[choisi] = True
     afficher(nom, arrivee, burst, fin)
+    gantt(g_nom, g_debut, t)  # affiche le Gantt
 
 
 def priority_avec(nom, arrivee, burst, priorite):
     n = len(nom)
     restant = list(burst)    # ce qu'il reste à exécuter
     fin = [0] * n
+    g_nom = []               # pour le Gantt : qui a eu le CPU
+    g_debut = []             # pour le Gantt : à quel moment
     t = 0
     termines = 0
     while termines < n:
@@ -151,9 +200,13 @@ def priority_avec(nom, arrivee, burst, priorite):
                     choisi = i
         # 2.personne de prêt : le cpu attend
         if choisi == -1:
+            g_nom.append("--")           # "--" = CPU libre
+            g_debut.append(t)
             t = t + 1
             continue           # retoune au début de la boucle while
         # 3. on exécute le processus choisi pendant 1 unité de temps
+        g_nom.append(nom[choisi])        # on note qui passe et quand
+        g_debut.append(t)
         t = t + 1
         restant[choisi] = restant[choisi] - 1 # on soustrait 1 du burst restant
         # 4. S'il a fini, on note sa fin
@@ -161,6 +214,7 @@ def priority_avec(nom, arrivee, burst, priorite):
             fin[choisi] = t
             termines = termines + 1
     afficher(nom, arrivee, burst, fin)
+    gantt(g_nom, g_debut, t)  # affiche le Gantt
 
 
 # Chacun a droit à "quantum" unités de CPU, puis retourne en fin de file
@@ -168,6 +222,8 @@ def round_robin(nom, arrivee, burst, quantum):
     n = len(nom)
     restant = list(burst)    # ce qu'il reste à exécuter
     fin = [0] * n
+    g_nom = []               # pour le Gantt : qui a eu le CPU
+    g_debut = []             # pour le Gantt : à quel moment
     t = 0
     file = []                # la file d'attente (numéros des processus)
     termines = 0
@@ -179,6 +235,8 @@ def round_robin(nom, arrivee, burst, quantum):
                 file.append(i)
         # 2. Si la file est vide, le CPU attend
         if len(file) == 0:
+            g_nom.append("--")           # "--" = CPU libre
+            g_debut.append(t)
             t = t + 1
             continue
         # 3. Prendre le premier de la file
@@ -189,6 +247,8 @@ def round_robin(nom, arrivee, burst, quantum):
         else:
             duree = quantum
         # 5. Le temps avance
+        g_nom.append(nom[p])             # on note qui passe et quand
+        g_debut.append(t)
         t = t + duree
         restant[p] = restant[p] - duree
         # 6. Ajouter les nouveaux arrivés (ils passent avant p)
@@ -202,6 +262,7 @@ def round_robin(nom, arrivee, burst, quantum):
             fin[p] = t
             termines = termines + 1
     afficher(nom, arrivee, burst, fin)
+    gantt(g_nom, g_debut, t)  # affiche le Gantt
 
 
 # ---------- MENU ----------
@@ -237,8 +298,8 @@ while choix != 0:
     burst = []
     priorite = []
     for i in range(n):
-        print("Processus P" + str(i + 1))
-        nom.append("P" + str(i + 1))
+        print("Processus " + str(i + 1))
+        nom.append(input("  Nom : "))    # l'utilisateur choisit le nom
         arrivee.append(int(input("  Temps d'arrivée : ")))
         burst.append(int(input("  Burst : ")))
         if choix == 4 or choix == 5:
