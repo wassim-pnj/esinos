@@ -112,7 +112,6 @@ def sjf_avec(nom, arrivee, burst):
     afficher(nom, arrivee, burst, fin)
 
 
-# ---------- 4. Priority sans préemption ----------
 # Plus le chiffre est petit, plus le processus est prioritaire
 def priority_sans(nom, arrivee, burst, priorite):
     n = len(nom)
@@ -137,7 +136,6 @@ def priority_sans(nom, arrivee, burst, priorite):
     afficher(nom, arrivee, burst, fin)
 
 
-# ---------- 5. Priority avec préemption ----------
 def priority_avec(nom, arrivee, burst, priorite):
     n = len(nom)
     restant = list(burst)    # ce qu'il reste à exécuter
@@ -165,7 +163,6 @@ def priority_avec(nom, arrivee, burst, priorite):
     afficher(nom, arrivee, burst, fin)
 
 
-# ---------- 6. Round Robin ----------
 # Chacun a droit à "quantum" unités de CPU, puis retourne en fin de file
 def round_robin(nom, arrivee, burst, quantum):
     n = len(nom)
