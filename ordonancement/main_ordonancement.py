@@ -327,3 +327,21 @@ while choix != 0:
         priority_avec(nom, arrivee, burst, priorite)
     elif choix == 6:
         round_robin(nom, arrivee, burst, quantum)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
